@@ -1,0 +1,104 @@
+.ad-carousel-container {
+  width: 100%;
+  margin: 0;
+  /* Removed margin */
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.ad-carousel {
+  /* Height is now determined by content + padding */
+  min-height: 200px;
+  padding-bottom: 25px;
+  /* Reduced space for indicators */
+}
+
+.ad-image-wrapper {
+  width: 100%;
+  height: 250px;
+  /* Reduced height for 3-up view */
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background: #f0f0f0;
+  transition: transform 0.3s ease;
+}
+
+.ad-image-wrapper:hover {
+  transform: translateY(-5px);
+}
+
+.ad-image-wrapper.empty-slot {
+  background: transparent;
+  box-shadow: none;
+}
+
+.ad-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Carousel controls styling */
+.ad-carousel .carousel-control-prev,
+.ad-carousel .carousel-control-next {
+  width: 35px;
+  height: 35px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  top: 40%;
+  /* Center relative to image height approx */
+  transform: translateY(-50%);
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.ad-carousel .carousel-control-prev:hover,
+.ad-carousel .carousel-control-next:hover {
+  opacity: 0.9;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.ad-carousel .carousel-control-prev {
+  left: -10px;
+  /* Move outside or edge */
+}
+
+.ad-carousel .carousel-control-next {
+  right: -10px;
+}
+
+.ad-carousel .carousel-indicators {
+  bottom: 0;
+  margin-bottom: 10px;
+}
+
+.ad-carousel .carousel-indicators button {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ccc;
+  border: none;
+  margin: 0 4px;
+}
+
+.ad-carousel .carousel-indicators button.active {
+  background-color: #ff69b4;
+  /* Brand color */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ad-image-wrapper {
+    height: 180px;
+  }
+
+  .ad-carousel .carousel-control-prev {
+    left: 0;
+  }
+
+  .ad-carousel .carousel-control-next {
+    right: 0;
+  }
+}

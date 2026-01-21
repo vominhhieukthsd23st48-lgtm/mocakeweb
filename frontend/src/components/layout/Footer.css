@@ -1,0 +1,57 @@
+.footer-section {
+    background: linear-gradient(135deg, #fff59d 0%, #f48fb1 100%);
+    /* Yellow to Pink diagonal */
+    padding: 15px 0;
+    /* Reduced padding significantly */
+    margin-top: auto;
+    border-top: 1px solid #ffccbc;
+    color: #333;
+    /* Darker text for readability on light bg */
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.footer-title {
+    color: #d81b60;
+    /* Deep pink/red for title */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: none;
+    font-size: 1.1rem;
+    /* Smaller title */
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.footer-info {
+    font-size: 0.9rem;
+    /* Smaller text */
+    line-height: 1.4;
+    /* Tighter line height */
+    font-weight: 500;
+}
+
+.footer-info p {
+    margin-bottom: 5px;
+    /* Distinct separation */
+}
+
+.footer-info strong {
+    color: #c2185b;
+    /* Dark pink emphasis */
+}
+
+.copyright-text {
+    font-style: italic;
+    margin-top: 8px;
+    color: #555;
+    font-size: 0.85rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: 8px;
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+    .footer-info {
+        font-size: 0.85rem;
+    }
+}

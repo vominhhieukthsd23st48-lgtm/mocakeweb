@@ -1,0 +1,72 @@
+.nav-menu-item {
+  border: 2px solid #ff69b4;
+  border-radius: 5px;
+  margin: 0 5px;
+  padding: 5px 15px !important;
+  transition: all 0.3s ease;
+}
+
+.nav-menu-item:hover {
+  background-color: #ff69b4;
+  color: white !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(255, 105, 180, 0.3);
+}
+
+.nav-menu-item strong {
+  color: #ff69b4;
+  transition: color 0.3s ease;
+}
+
+.nav-menu-item:hover strong {
+  color: white;
+}
+
+/* Dropdown styling */
+.nav-menu-item .dropdown-toggle {
+  color: #ff69b4 !important;
+  font-weight: bold;
+}
+
+.nav-menu-item:hover .dropdown-toggle {
+  color: white !important;
+}
+
+.nav-menu-item .dropdown-menu {
+  border: 2px solid #ff69b4;
+  border-radius: 5px;
+  margin-top: 5px;
+  box-shadow: 0 4px 8px rgba(255, 105, 180, 0.3);
+}
+
+.nav-menu-item .dropdown-item {
+  padding: 8px 15px;
+  transition: all 0.2s ease;
+}
+
+.nav-menu-item .dropdown-item:hover {
+  background-color: #ff69b4;
+  color: white;
+}
+
+/* Ensure dropdown appears above banner */
+.navbar {
+  z-index: 1030 !important;
+  position: relative;
+}
+
+/* Ensure navbar dropdowns are always on top */
+.navbar-collapse {
+  z-index: 1030 !important;
+}
+
+.navbar-nav .dropdown-menu {
+  z-index: 10000 !important;
+}
+
+/* Fix for Bootstrap navbar dropdown */
+.navbar-nav .nav-menu-item .dropdown-menu {
+  z-index: 10000 !important;
+  position: absolute !important;
+}
+
