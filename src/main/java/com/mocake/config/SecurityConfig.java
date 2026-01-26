@@ -21,7 +21,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -29,14 +28,17 @@ import java.util.List;
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
     private final UserDetailsService userDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    // ===== Password Encoder =====
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // ===== Authentication Provider =====
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -45,55 +47,68 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    // ===== Authentication Manager =====
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
+    // ===== CORS Configuration (QUAN TRỌNG) =====
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+        // Cho phép cả local + frontend deploy trên Render
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:3000",
+                "https://momocake-1bqf.onrender.com"
+        ));
+
+        configuration.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "DELETE", "OPTIONS"
+        ));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 
+    // ===== Security Filter Chain =====
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/cakes/**").permitAll()
-                        .requestMatchers("/api/categories/**").permitAll()
-                        .requestMatchers("/api/themes").permitAll()
-                        .requestMatchers("/api/themes/{id}").permitAll()
-                        .requestMatchers("/api/upload/**").hasAnyRole("ADMIN", "CUSTOMER")
-                        .requestMatchers("/uploads/**").permitAll()
-                        .requestMatchers("/api/orders/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
-                        // Customer endpoints
-                        .requestMatchers("/api/cart/**").hasAnyRole("CUSTOMER", "ADMIN")
-                        .requestMatchers("/api/orders/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
-                        .requestMatchers("/api/orders/create").hasAnyRole("CUSTOMER", "ADMIN")
-                        // Admin endpoints
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/orders/**").hasRole("ADMIN")
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/themes/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth -> auth
+
+                // ===== PUBLIC =====
+                .requestMatchers("/").permitAll()
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/cakes/**").permitAll()
+                .requestMatchers("/api/categories/**").permitAll()
+                .requestMatchers("/api/themes/**").permitAll()
+                .requestMatchers("/uploads/**").permitAll()
+
+                // ===== CUSTOMER =====
+                .requestMatchers("/api/cart/**").hasAnyRole("CUSTOMER", "ADMIN")
+                .requestMatchers("/api/orders/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
+                .requestMatchers("/api/orders/create").hasAnyRole("CUSTOMER", "ADMIN")
+
+                // ===== ADMIN =====
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/orders/**").hasRole("ADMIN")
+                .requestMatchers("/api/users/**").hasRole("ADMIN")
+
+                .anyRequest().authenticated()
+            )
+            .authenticationProvider(authenticationProvider())
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 }
-
