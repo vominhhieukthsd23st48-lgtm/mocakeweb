@@ -53,20 +53,24 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
+    @org.springframework.beans.factory.annotation.Value("${spring.web.cors.allowed-origins}")
+    private String allowedOrigins;
+
     // ===== CORS Configuration (QUAN TRỌNG) =====
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Cho phép cả local + frontend deploy trên Render
-        configuration.setAllowedOriginPatterns(List.of(
-                "http://localhost:3000",
-                "https://momocake-1bqf.onrender.com"
-        ));
+        // Cho phép các domain được config trong application.properties
+        // Mặc định là * nếu không có config
+        if (allowedOrigins == null || allowedOrigins.isEmpty()) {
+            configuration.setAllowedOriginPatterns(List.of("*"));
+        } else {
+            configuration.setAllowedOriginPatterns(java.util.Arrays.asList(allowedOrigins.split(",")));
+        }
 
         configuration.setAllowedMethods(List.of(
-                "GET", "POST", "PUT", "DELETE", "OPTIONS"
-        ));
+                "GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
@@ -79,35 +83,32 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-            .authorizeHttpRequests(auth -> auth
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
 
-                // ===== PUBLIC =====
-                .requestMatchers("/").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/cakes/**").permitAll()
-                .requestMatchers("/api/categories/**").permitAll()
-                .requestMatchers("/api/themes/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll()
+                        // ===== PUBLIC =====
+                        .requestMatchers("/").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/cakes/**").permitAll()
+                        .requestMatchers("/api/categories/**").permitAll()
+                        .requestMatchers("/api/themes/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()
 
-                // ===== CUSTOMER =====
-                .requestMatchers("/api/cart/**").hasAnyRole("CUSTOMER", "ADMIN")
-                .requestMatchers("/api/orders/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
-                .requestMatchers("/api/orders/create").hasAnyRole("CUSTOMER", "ADMIN")
+                        // ===== CUSTOMER =====
+                        .requestMatchers("/api/cart/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers("/api/orders/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers("/api/orders/create").hasAnyRole("CUSTOMER", "ADMIN")
 
-                // ===== ADMIN =====
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/orders/**").hasRole("ADMIN")
-                .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        // ===== ADMIN =====
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/orders/**").hasRole("ADMIN")
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
 
-                .anyRequest().authenticated()
-            )
-            .authenticationProvider(authenticationProvider())
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                        .anyRequest().authenticated())
+                .authenticationProvider(authenticationProvider())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
