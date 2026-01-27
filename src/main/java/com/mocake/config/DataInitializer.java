@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Class để tự động tạo dữ liệu mẫu khi ứng dụng khởi động lần đầu
@@ -25,8 +26,9 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // Tạo admin user nếu chưa có
-        if (userRepository.findByUsername("admin").isEmpty()) {
+        // Tạo admin user nếu chưa có hoặc update lại mật khẩu nếu đã có
+        Optional<User> adminUser = userRepository.findByUsername("admin");
+        if (adminUser.isEmpty()) {
             User admin = new User();
             admin.setUsername("admin");
             admin.setEmail("admin@mocake.com");
@@ -35,6 +37,14 @@ public class DataInitializer implements CommandLineRunner {
             admin.setRole(User.Role.ADMIN);
             userRepository.save(admin);
             System.out.println("✅ Đã tạo tài khoản admin: username=admin, password=admin123");
+        } else {
+            // Reset password để đảm bảo đăng nhập được
+            User admin = adminUser.get();
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            // Đảm bảo role là ADMIN
+            admin.setRole(User.Role.ADMIN);
+            userRepository.save(admin);
+            System.out.println("✅ Đã cập nhật/reset mật khẩu admin: username=admin, password=admin123");
         }
 
         // Tạo các danh mục mẫu nếu chưa có
@@ -46,8 +56,7 @@ public class DataInitializer implements CommandLineRunner {
                     createCategory("Mousse chanh dây", "Bánh mousse chanh dây thanh mát, chua ngọt"),
                     createCategory("Tiramisu", "Bánh tiramisu Ý cổ điển, đậm vị cà phê"),
                     createCategory("Su kem", "Bánh su kem giòn tan, kem tươi mát lạnh"),
-                    createCategory("Tart Mini", "Bánh tart mini xinh xắn, nhiều hương vị")
-            );
+                    createCategory("Tart Mini", "Bánh tart mini xinh xắn, nhiều hương vị"));
             categoryRepository.saveAll(categories);
             System.out.println("✅ Đã tạo " + categories.size() + " danh mục mẫu");
         }
@@ -60,5 +69,3 @@ public class DataInitializer implements CommandLineRunner {
         return category;
     }
 }
-
-
