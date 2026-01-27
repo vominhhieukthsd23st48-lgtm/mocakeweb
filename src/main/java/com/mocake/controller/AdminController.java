@@ -28,12 +28,13 @@ public class AdminController {
 
     // Cake Management
     @PostMapping("/cakes")
-    public ResponseEntity<Cake> createCake(@Valid @RequestBody Cake cake) {
+    public ResponseEntity<?> createCake(@Valid @RequestBody Cake cake) {
         try {
             Cake createdCake = cakeService.createCake(cake);
             return ResponseEntity.ok(createdCake);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
         }
     }
 
@@ -137,5 +138,3 @@ public class AdminController {
         return ResponseEntity.ok(customers);
     }
 }
-
-
