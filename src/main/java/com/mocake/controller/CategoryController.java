@@ -12,7 +12,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class CategoryController {
     private final CategoryService categoryService;
 
@@ -29,5 +28,3 @@ public class CategoryController {
                 .orElse(ResponseEntity.notFound().build());
     }
 }
-
-
