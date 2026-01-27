@@ -19,7 +19,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/upload")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class FileUploadController {
 
     @Value("${file.upload-dir}")
@@ -51,9 +50,9 @@ public class FileUploadController {
 
             // Generate unique filename
             String originalFilename = file.getOriginalFilename();
-            String extension = originalFilename != null && originalFilename.contains(".") 
-                ? originalFilename.substring(originalFilename.lastIndexOf(".")) 
-                : "";
+            String extension = originalFilename != null && originalFilename.contains(".")
+                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
+                    : "";
             String filename = UUID.randomUUID().toString() + extension;
 
             // Save file
@@ -73,7 +72,3 @@ public class FileUploadController {
         }
     }
 }
-
-
-
-
