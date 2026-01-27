@@ -17,7 +17,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class OrderController {
     private final OrderService orderService;
     private final UserRepository userRepository;
@@ -69,4 +68,3 @@ public class OrderController {
         }
     }
 }
-
