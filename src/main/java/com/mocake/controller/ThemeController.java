@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/themes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class ThemeController {
     private final ThemeService themeService;
 
@@ -43,5 +42,3 @@ public class ThemeController {
         return ResponseEntity.noContent().build();
     }
 }
-
-
