@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import axios from '../axios'; // axios instance
+import axios from '../axios';
 
 const AuthContext = createContext();
 
@@ -10,8 +10,12 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
+  // ✅ ALWAYS END LOADING
   useEffect(() => {
     if (token) {
+      // nếu có API /me thì gọi ở đây
+      setLoading(false);
+    } else {
       setLoading(false);
     }
   }, [token]);
@@ -19,19 +23,24 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password) => {
     try {
       const res = await axios.post('/api/auth/login', { username, password });
-      setToken(res.data.token);
-      setUser(res.data);
-      localStorage.setItem('token', res.data.token);
+
+      const { token, username: name, role } = res.data;
+
+      localStorage.setItem('token', token);
+      setToken(token);
+      setUser({ username: name, role });
+
       return { success: true };
     } catch (e) {
-      return { success: false, error: 'Login failed' };
+      console.error(e);
+      return { success: false, error: 'Sai tài khoản hoặc mật khẩu' };
     }
   };
 
   const logout = () => {
+    localStorage.removeItem('token');
     setToken(null);
     setUser(null);
-    localStorage.removeItem('token');
   };
 
   return (
