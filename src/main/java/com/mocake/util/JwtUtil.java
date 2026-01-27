@@ -13,6 +13,7 @@ import java.util.function.Function;
 
 @Component
 public class JwtUtil {
+
     @Value("${jwt.secret}")
     private String secret;
 
@@ -20,6 +21,11 @@ public class JwtUtil {
     private Long expiration;
 
     private SecretKey getSigningKey() {
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException(
+                "JWT secret key must be at least 32 characters (256 bits)"
+            );
+        }
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -59,8 +65,6 @@ public class JwtUtil {
 
     public Boolean validateToken(String token, String username) {
         final String extractedUsername = extractUsername(token);
-        return (extractedUsername.equals(username) && !isTokenExpired(token));
+        return extractedUsername.equals(username) && !isTokenExpired(token);
     }
 }
-
-
