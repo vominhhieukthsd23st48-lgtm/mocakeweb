@@ -12,7 +12,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/cakes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class CakeController {
     private final CakeService cakeService;
 
